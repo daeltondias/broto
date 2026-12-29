@@ -2,6 +2,12 @@
 
 Rastreador de hábitos feito com Flutter, para **Android**, **iOS** e **web**.
 
+## Telas
+
+| Início | Resumo | Agenda | Novo hábito |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/screenshots/inicio.png" alt="Tela Início" width="200"> | <img src="docs/screenshots/resumo.png" alt="Tela Resumo" width="200"> | <img src="docs/screenshots/agenda.png" alt="Tela Agenda" width="200"> | <img src="docs/screenshots/novo-habito.png" alt="Tela Novo hábito" width="200"> |
+
 ## Funcionalidades
 
 - Criar, editar e excluir hábitos (ícone, cor, meta e dias da semana)
@@ -224,3 +230,9 @@ O ícone é gerado a partir de `assets/icon/` com `dart run flutter_launcher_ico
 
 A tela de abertura (splash) é configurada em `flutter_native_splash.yaml`. Depois
 de alterar, rode `dart run flutter_native_splash:create`.
+
+As imagens das telas, com dados de exemplo, são geradas com:
+
+```powershell
+flutter test --update-goldens tool/screenshots_test.dart
+```
