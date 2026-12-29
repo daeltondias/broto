@@ -37,134 +37,146 @@ class HomeScreen extends StatelessWidget {
     final name = store.userName.isEmpty ? '' : ', ${store.userName}';
     final quote = _quotes[(today.day + today.month) % _quotes.length];
 
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+    // O cabeçalho fica fora da lista para não sair da tela ao rolar.
+    return Column(
       children: [
-        Row(
-          children: [
-            const CircleAvatar(
-              backgroundColor: AppColors.greenSoft,
-              child: Icon(Icons.eco, color: AppColors.greenDark),
-            ),
-            const SizedBox(width: 10),
-            const Text(
-              'Broto',
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.w800,
-                color: AppColors.greenDark,
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
+          child: Row(
+            children: [
+              const CircleAvatar(
+                backgroundColor: AppColors.greenSoft,
+                child: Icon(Icons.eco, color: AppColors.greenDark),
               ),
-            ),
-            const Spacer(),
-            IconButton(
-              tooltip: 'Pendências de hoje',
-              icon: Badge(
-                isLabelVisible: habits.any((h) => !h.isDoneOn(today)),
-                label: Text(
-                  '${habits.where((h) => !h.isDoneOn(today)).length}',
-                ),
-                child: const Icon(
-                  Icons.notifications_outlined,
-                  color: AppColors.navy,
+              const SizedBox(width: 10),
+              const Text(
+                'Broto',
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.greenDark,
                 ),
               ),
-              onPressed: () => _showPending(context),
-            ),
-            IconButton(
-              tooltip: 'Buscar hábito',
-              icon: const Icon(Icons.search, color: AppColors.navy),
-              onPressed: () =>
-                  showSearch(context: context, delegate: _HabitSearch()),
-            ),
-          ],
-        ),
-        const SizedBox(height: 16),
-        Text(longDate(today), style: const TextStyle(color: AppColors.navy)),
-        Text(
-          '${_greeting(store.now.hour)}$name!',
-          style: const TextStyle(
-            fontSize: 24,
-            fontWeight: FontWeight.w800,
-            color: AppColors.greenDark,
+              const Spacer(),
+              IconButton(
+                tooltip: 'Pendências de hoje',
+                icon: Badge(
+                  isLabelVisible: habits.any((h) => !h.isDoneOn(today)),
+                  label: Text(
+                    '${habits.where((h) => !h.isDoneOn(today)).length}',
+                  ),
+                  child: const Icon(
+                    Icons.notifications_outlined,
+                    color: AppColors.navy,
+                  ),
+                ),
+                onPressed: () => _showPending(context),
+              ),
+              IconButton(
+                tooltip: 'Buscar hábito',
+                icon: const Icon(Icons.search, color: AppColors.navy),
+                onPressed: () =>
+                    showSearch(context: context, delegate: _HabitSearch()),
+              ),
+            ],
           ),
         ),
-        const SectionTitle('Hábitos de hoje'),
-        if (store.habits.isEmpty)
-          const EmptyHabits()
-        else if (habits.isEmpty)
-          const Text('Nada agendado para hoje. Aproveite o descanso!')
-        else
-          SizedBox(
-            height: 116,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              itemCount: habits.length,
-              separatorBuilder: (_, _) => const SizedBox(width: 12),
-              itemBuilder: (_, i) => _HabitBubble(habits[i], today),
-            ),
-          ),
-        const SectionTitle('Sequência da semana'),
-        Row(
-          children: [
-            DonutChart(
-              done: progress.done,
-              total: progress.total,
-              center: Column(
-                mainAxisSize: MainAxisSize.min,
+        Expanded(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+            children: [
+              Text(
+                longDate(today),
+                style: const TextStyle(color: AppColors.navy),
+              ),
+              Text(
+                '${_greeting(store.now.hour)}$name!',
+                style: const TextStyle(
+                  fontSize: 24,
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.greenDark,
+                ),
+              ),
+              const SectionTitle('Hábitos de hoje'),
+              if (store.habits.isEmpty)
+                const EmptyHabits()
+              else if (habits.isEmpty)
+                const Text('Nada agendado para hoje. Aproveite o descanso!')
+              else
+                SizedBox(
+                  height: 116,
+                  child: ListView.separated(
+                    scrollDirection: Axis.horizontal,
+                    itemCount: habits.length,
+                    separatorBuilder: (_, _) => const SizedBox(width: 12),
+                    itemBuilder: (_, i) => _HabitBubble(habits[i], today),
+                  ),
+                ),
+              const SectionTitle('Sequência da semana'),
+              Row(
                 children: [
-                  Text(
-                    '$streak ${streak == 1 ? 'dia' : 'dias'}',
-                    style: const TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.w800,
-                      color: AppColors.navy,
+                  DonutChart(
+                    done: progress.done,
+                    total: progress.total,
+                    center: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          '$streak ${streak == 1 ? 'dia' : 'dias'}',
+                          style: const TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.w800,
+                            color: AppColors.navy,
+                          ),
+                        ),
+                        const Icon(
+                          Icons.local_fire_department,
+                          color: Colors.deepOrange,
+                        ),
+                      ],
                     ),
                   ),
-                  const Icon(
-                    Icons.local_fire_department,
-                    color: Colors.deepOrange,
+                  const SizedBox(width: 24),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _Legend(
+                          AppColors.green,
+                          progress.done == 1
+                              ? '1 concluído'
+                              : '${progress.done} concluídos',
+                        ),
+                        const SizedBox(height: 8),
+                        _Legend(
+                          AppColors.red,
+                          '${progress.total - progress.done} em aberto',
+                        ),
+                      ],
+                    ),
                   ),
                 ],
               ),
-            ),
-            const SizedBox(width: 24),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _Legend(
-                    AppColors.green,
-                    progress.done == 1
-                        ? '1 concluído'
-                        : '${progress.done} concluídos',
+              const SizedBox(height: 24),
+              Container(
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(16),
+                  gradient: const LinearGradient(
+                    colors: [AppColors.greenSoft, Color(0xFFE6E9FD)],
                   ),
-                  const SizedBox(height: 8),
-                  _Legend(
-                    AppColors.red,
-                    '${progress.total - progress.done} em aberto',
+                ),
+                child: Text(
+                  '“$quote”',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.navy,
                   ),
-                ],
+                ),
               ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 24),
-        Container(
-          padding: const EdgeInsets.all(20),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
-            gradient: const LinearGradient(
-              colors: [AppColors.greenSoft, Color(0xFFE6E9FD)],
-            ),
-          ),
-          child: Text(
-            '“$quote”',
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w600,
-              color: AppColors.navy,
-            ),
+            ],
           ),
         ),
       ],

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -37,12 +38,20 @@ class BrotoApp extends StatelessWidget {
         supportedLocales: const [Locale('pt', 'BR')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         // Em telas largas (web) o app fica centralizado, com cara de celular.
-        builder: (context, child) => ColoredBox(
-          color: AppColors.greenSoft,
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 480),
-              child: ClipRect(child: child),
+        builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+          // Barra de navegação do Android na mesma cor do menu do app.
+          value: const SystemUiOverlayStyle(
+            systemNavigationBarColor: AppColors.greenBar,
+            systemNavigationBarDividerColor: AppColors.greenBar,
+            systemNavigationBarIconBrightness: Brightness.dark,
+          ),
+          child: ColoredBox(
+            color: AppColors.greenSoft,
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 480),
+                child: ClipRect(child: child),
+              ),
             ),
           ),
         ),

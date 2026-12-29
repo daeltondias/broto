@@ -4,7 +4,7 @@
     "start_url": ".",
     "display": "standalone",
     "background_color": "#E3F4D7",
-    "theme_color": "#2F7D32",
+    "theme_color": "#E3F4D7",
     "description": "Broto: rastreador de hábitos diários",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,

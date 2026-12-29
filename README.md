@@ -221,3 +221,6 @@ lib/
 ```
 
 O ícone é gerado a partir de `assets/icon/` com `dart run flutter_launcher_icons`.
+
+A tela de abertura (splash) é configurada em `flutter_native_splash.yaml`. Depois
+de alterar, rode `dart run flutter_native_splash:create`.

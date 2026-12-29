@@ -13,7 +13,7 @@ val keyProperties = Properties().apply {
 }
 
 android {
-    namespace = "com.broto.broto"
+    namespace = "com.daelton.broto"
     // androidx.core (usado pelos lembretes) exige compilar com a API 37.
     compileSdk = maxOf(flutter.compileSdkVersion, 37)
     ndkVersion = flutter.ndkVersion
@@ -26,7 +26,7 @@ android {
 
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.broto.broto"
+        applicationId = "com.daelton.broto"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
@@ -46,6 +46,29 @@ android {
                 storePassword = keyProperties.getProperty("storePassword")
                 keyAlias = keyProperties.getProperty("keyAlias")
                 keyPassword = keyProperties.getProperty("keyPassword")
+            }
+        }
+    }
+
+    // O `flutter run` compila o Flutter só para a arquitetura do aparelho, mas os
+    // plugins trazem bibliotecas para todas. No MEmu (x86_64 que também aceita
+    // ARM) o Android escolhia ARM, não achava o libflutter.so e o app fechava.
+    // Aqui ficam no APK só as arquiteturas que o Flutter está compilando.
+    val flutterAbis = mapOf(
+        "android-arm" to "armeabi-v7a",
+        "android-arm64" to "arm64-v8a",
+        "android-x64" to "x86_64",
+    )
+    val targetAbis = (project.findProperty("target-platform") as String?)
+        ?.split(",")
+        ?.mapNotNull { flutterAbis[it] }
+        .orEmpty()
+    if (targetAbis.isNotEmpty()) {
+        packaging {
+            jniLibs {
+                (flutterAbis.values + "x86" - targetAbis.toSet()).forEach {
+                    excludes += "lib/$it/**"
+                }
             }
         }
     }
