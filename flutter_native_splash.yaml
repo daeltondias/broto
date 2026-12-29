@@ -3,8 +3,7 @@ flutter_native_splash:
   color: "#E3F4D7"
   image: assets/icon/splash.png
   android_12:
+    # Só o círculo central (768 de 1152 px) aparece.
     color: "#E3F4D7"
-    image: assets/icon/foreground.png
-    icon_background_color: "#E3F4D7"
-    branding: assets/icon/branding.png
+    image: assets/icon/splash_android12.png
   web: true

@@ -44,6 +44,9 @@ class BrotoApp extends StatelessWidget {
             systemNavigationBarColor: AppColors.greenBar,
             systemNavigationBarDividerColor: AppColors.greenBar,
             systemNavigationBarIconBrightness: Brightness.dark,
+            // No Android 15+ a barra é transparente e mostra o verde do menu;
+            // sem isto o sistema põe um véu escuro por cima dele.
+            systemNavigationBarContrastEnforced: false,
           ),
           child: ColoredBox(
             color: AppColors.greenSoft,

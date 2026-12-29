@@ -6,6 +6,44 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
+  testWidgets('formulário e painel ficam acima da barra do sistema', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(400, 850);
+    tester.view.devicePixelRatio = 1;
+    tester.view.padding = const FakeViewPadding(bottom: 48);
+    tester.view.viewPadding = const FakeViewPadding(bottom: 48);
+    addTearDown(tester.view.reset);
+    const barTop = 850 - 48;
+
+    SharedPreferences.setMockInitialValues({});
+    final store = HabitStore(await SharedPreferences.getInstance());
+    await tester.pumpWidget(
+      BrotoApp(store: store, reminders: ReminderService(store)),
+    );
+
+    await tester.tap(find.byTooltip('Pendências de hoje'));
+    await tester.pumpAndSettle();
+    expect(
+      tester.getBottomLeft(find.text('Tudo em dia!')).dy,
+      lessThanOrEqualTo(barTop),
+    );
+    await tester.tapAt(const Offset(200, 50));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Adicionar'));
+    await tester.pumpAndSettle();
+    await tester.drag(
+      find.byType(SingleChildScrollView),
+      const Offset(0, -2000),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      tester.getBottomLeft(find.byType(FilledButton)).dy,
+      lessThanOrEqualTo(barTop),
+    );
+  });
+
   testWidgets('cria um hábito, conclui e navega pelas abas', (tester) async {
     tester.view.physicalSize = const Size(400, 850);
     tester.view.devicePixelRatio = 1;

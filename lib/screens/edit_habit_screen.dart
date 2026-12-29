@@ -135,112 +135,118 @@ class _EditHabitScreenState extends State<EditHabitScreen> {
             ),
         ],
       ),
-      body: Form(
-        key: _form,
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Center(child: HabitIcon(preview, size: 84)),
-              const SizedBox(height: 16),
-              TextFormField(
-                controller: _name,
-                maxLength: 40,
-                textCapitalization: TextCapitalization.sentences,
-                decoration: const InputDecoration(labelText: 'Nome do hábito'),
-                validator: (v) =>
-                    (v ?? '').trim().isEmpty ? 'Dê um nome ao hábito.' : null,
-              ),
-              TextFormField(
-                controller: _goal,
-                maxLength: 20,
-                decoration: const InputDecoration(
-                  labelText: 'Meta (opcional)',
-                  hintText: 'Ex.: 30 min, 2 L, 10 páginas',
+      // Mantém o fim do formulário acima da barra de navegação do sistema.
+      body: SafeArea(
+        top: false,
+        child: Form(
+          key: _form,
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Center(child: HabitIcon(preview, size: 84)),
+                const SizedBox(height: 16),
+                TextFormField(
+                  controller: _name,
+                  maxLength: 40,
+                  textCapitalization: TextCapitalization.sentences,
+                  decoration: const InputDecoration(
+                    labelText: 'Nome do hábito',
+                  ),
+                  validator: (v) =>
+                      (v ?? '').trim().isEmpty ? 'Dê um nome ao hábito.' : null,
                 ),
-              ),
-              const SectionTitle('Ícone'),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  for (final entry in habitIcons.entries)
-                    IconButton.outlined(
-                      tooltip: 'Ícone ${entry.key}',
-                      isSelected: _icon == entry.key,
-                      style: IconButton.styleFrom(
-                        backgroundColor: _icon == entry.key
-                            ? AppColors.greenBar
-                            : null,
-                      ),
-                      icon: Icon(entry.value),
-                      onPressed: () => setState(() => _icon = entry.key),
-                    ),
-                ],
-              ),
-              const SectionTitle('Cor'),
-              Wrap(
-                spacing: 12,
-                runSpacing: 12,
-                children: [
-                  for (final (i, value) in habitColors.indexed)
-                    Semantics(
-                      button: true,
-                      selected: _color == value,
-                      label: 'Cor ${i + 1}',
-                      child: InkWell(
-                        customBorder: const CircleBorder(),
-                        onTap: () => setState(() => _color = value),
-                        child: CircleAvatar(
-                          radius: 18,
-                          backgroundColor: Color(value),
-                          child: _color == value
-                              ? const Icon(Icons.check, color: Colors.white)
+                TextFormField(
+                  controller: _goal,
+                  maxLength: 20,
+                  decoration: const InputDecoration(
+                    labelText: 'Meta (opcional)',
+                    hintText: 'Ex.: 30 min, 2 L, 10 páginas',
+                  ),
+                ),
+                const SectionTitle('Ícone'),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final entry in habitIcons.entries)
+                      IconButton.outlined(
+                        tooltip: 'Ícone ${entry.key}',
+                        isSelected: _icon == entry.key,
+                        style: IconButton.styleFrom(
+                          backgroundColor: _icon == entry.key
+                              ? AppColors.greenBar
                               : null,
                         ),
+                        icon: Icon(entry.value),
+                        onPressed: () => setState(() => _icon = entry.key),
                       ),
-                    ),
-                ],
-              ),
-              const SectionTitle('Repetir em'),
-              Wrap(
-                spacing: 6,
-                runSpacing: 6,
-                children: [
-                  // Domingo primeiro, como no calendário.
-                  for (final day in [7, 1, 2, 3, 4, 5, 6])
-                    FilterChip(
-                      label: Text(weekdayShort[day % 7]),
-                      selected: _weekdays.contains(day),
-                      showCheckmark: false,
-                      onSelected: (on) => setState(
-                        () => on ? _weekdays.add(day) : _weekdays.remove(day),
-                      ),
-                    ),
-                ],
-              ),
-              const SectionTitle('Lembrete'),
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.alarm),
-                title: Text(
-                  _reminder == null
-                      ? 'Sem lembrete'
-                      : 'Avisar às ${formatMinutes(_reminder!)}',
+                  ],
                 ),
-                onTap: _pickReminder,
-                trailing: _reminder == null
-                    ? const Icon(Icons.chevron_right)
-                    : IconButton(
-                        tooltip: 'Remover lembrete',
-                        icon: const Icon(Icons.close),
-                        onPressed: () => setState(() => _reminder = null),
+                const SectionTitle('Cor'),
+                Wrap(
+                  spacing: 12,
+                  runSpacing: 12,
+                  children: [
+                    for (final (i, value) in habitColors.indexed)
+                      Semantics(
+                        button: true,
+                        selected: _color == value,
+                        label: 'Cor ${i + 1}',
+                        child: InkWell(
+                          customBorder: const CircleBorder(),
+                          onTap: () => setState(() => _color = value),
+                          child: CircleAvatar(
+                            radius: 18,
+                            backgroundColor: Color(value),
+                            child: _color == value
+                                ? const Icon(Icons.check, color: Colors.white)
+                                : null,
+                          ),
+                        ),
                       ),
-              ),
-              const SizedBox(height: 24),
-              FilledButton(onPressed: _save, child: const Text('Salvar')),
-            ],
+                  ],
+                ),
+                const SectionTitle('Repetir em'),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: [
+                    // Domingo primeiro, como no calendário.
+                    for (final day in [7, 1, 2, 3, 4, 5, 6])
+                      FilterChip(
+                        label: Text(weekdayShort[day % 7]),
+                        selected: _weekdays.contains(day),
+                        showCheckmark: false,
+                        onSelected: (on) => setState(
+                          () => on ? _weekdays.add(day) : _weekdays.remove(day),
+                        ),
+                      ),
+                  ],
+                ),
+                const SectionTitle('Lembrete'),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.alarm),
+                  title: Text(
+                    _reminder == null
+                        ? 'Sem lembrete'
+                        : 'Avisar às ${formatMinutes(_reminder!)}',
+                  ),
+                  onTap: _pickReminder,
+                  trailing: _reminder == null
+                      ? const Icon(Icons.chevron_right)
+                      : IconButton(
+                          tooltip: 'Remover lembrete',
+                          icon: const Icon(Icons.close),
+                          onPressed: () => setState(() => _reminder = null),
+                        ),
+                ),
+                const SizedBox(height: 24),
+                FilledButton(onPressed: _save, child: const Text('Salvar')),
+              ],
+            ),
           ),
         ),
       ),

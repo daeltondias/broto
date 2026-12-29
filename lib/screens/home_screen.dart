@@ -194,18 +194,23 @@ class HomeScreen extends StatelessWidget {
             .habitsOn(store.today)
             .where((h) => !h.isDoneOn(store.today))
             .toList();
-        return ListView(
-          shrinkWrap: true,
-          padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-          children: [
-            Text(
-              pending.isEmpty ? 'Tudo em dia!' : 'Faltam hoje',
-              style: Theme.of(sheetContext).textTheme.titleLarge,
-            ),
-            const SizedBox(height: 12),
-            for (final habit in pending)
-              HabitTile(habit: habit, day: store.today),
-          ],
+        // O painel vai até o fim da tela: o conteúdo para antes da barra do
+        // sistema.
+        return SafeArea(
+          top: false,
+          child: ListView(
+            shrinkWrap: true,
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+            children: [
+              Text(
+                pending.isEmpty ? 'Tudo em dia!' : 'Faltam hoje',
+                style: Theme.of(sheetContext).textTheme.titleLarge,
+              ),
+              const SizedBox(height: 12),
+              for (final habit in pending)
+                HabitTile(habit: habit, day: store.today),
+            ],
+          ),
         );
       },
     );
